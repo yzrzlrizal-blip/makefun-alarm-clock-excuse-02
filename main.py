@@ -1,53 +1,52 @@
-"""A Suggestion, Not an Alarm: the alarm clock's excuse entry.
+"""A snoozed alarm clock explains itself, in one resentful line.
 
-Prints the excuse; when MAKEFUN_OUTPUT_DIR is set, byte-copies the
-committed entry.txt there exactly as written. Gate: 1-200 chars.
+The clock's excuse is committed as entry.txt. This script prints it
+word for word and, if MAKEFUN_OUTPUT_DIR names the grader folder,
+writes those identical bytes there for the pairwise judge.
 """
 
 import os
 import sys
 from pathlib import Path
 
-ENTRY_NAME = "entry.txt"
-MAX_CHARS = 200
+# Gate: the clock gets at most 200 characters to plead its case.
+ALARM_CAP = 200
+ALARM_FILE = "entry.txt"
 
 
-def load_entry(folder: Path) -> bytes:
-    """Return the raw bytes of the committed excuse."""
-    return (folder / ENTRY_NAME).read_bytes()
+def alarm_bytes() -> bytes:
+    """Fetch the clock's plea from next to this script."""
+    clock_folder = Path(__file__).resolve().parent
+    return (clock_folder / ALARM_FILE).read_bytes()
 
 
-def check_gate(raw: bytes) -> str:
-    """Decode the excuse and confirm it fits the 1-200 character gate."""
-    text = raw.decode("utf-8")
-    if not text.strip():
-        raise ValueError("entry.txt is blank")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry.txt is {len(text)} chars, over {MAX_CHARS}")
-    return text
+def alarm_checked(raw_bytes: bytes) -> str:
+    """Ensure the plea exists and stays within its character cap."""
+    plea = raw_bytes.decode("utf-8")
+    if plea.strip() == "":
+        raise ValueError("alarm excuse file is empty")
+    if len(plea) > ALARM_CAP:
+        raise ValueError(f"alarm plea runs {len(plea)} chars")
+    return plea
 
 
-def write_output(raw: bytes) -> Path | None:
-    """Byte-copy the excuse into MAKEFUN_OUTPUT_DIR when it is set."""
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    if not output_dir:
-        return None
-    destination = Path(output_dir) / ENTRY_NAME
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_bytes(raw)
-    return destination
+def alarm_deliver(raw_bytes: bytes) -> None:
+    """Copy the plea untouched into the output folder if given."""
+    named_output = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    if named_output:
+        resting_place = Path(named_output) / ALARM_FILE
+        resting_place.parent.mkdir(parents=True, exist_ok=True)
+        resting_place.write_bytes(raw_bytes)
 
 
-def main() -> int:
-    folder = Path(__file__).resolve().parent
-    raw = load_entry(folder)
-    text = check_gate(raw)
-    write_output(raw)
-    sys.stdout.write(text)
-    if not text.endswith("\n"):
-        sys.stdout.write("\n")
+def alarm_main() -> int:
+    """Validate the plea, hand it over, and ring it out loud."""
+    payload = alarm_bytes()
+    plea = alarm_checked(payload)
+    alarm_deliver(payload)
+    sys.stdout.write(plea + "\n")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(alarm_main())
