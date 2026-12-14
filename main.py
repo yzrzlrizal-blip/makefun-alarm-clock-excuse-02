@@ -44,7 +44,8 @@ def alarm_main() -> int:
     payload = alarm_bytes()
     plea = alarm_checked(payload)
     alarm_deliver(payload)
-    sys.stdout.write(plea + "\n")
+    # One newline for display; the plea bytes are never rewritten.
+    sys.stdout.write(plea.rstrip("\n") + "\n")
     return 0
 
 
